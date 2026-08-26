@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1045 &1
+EditorBuildSettings:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Scenes:
+  - enabled: 1
+    path: Assets/Scenes/Start Menu.unity
+    guid: 1173f1c3950f4b24b8e3d934eac73aa7
+  - enabled: 1
+    path: Assets/Scenes/HubScene.unity
+    guid: a8e543ad7a15b8245bed6463df60b85c
+  - enabled: 0
+    path: Assets/Scenes/Dungeon00.unity
+    guid: a48b3e2b02cfee142bd0369d54e618f3
+  - enabled: 0
+    path: Assets/Scenes/Dungeon01.unity
+    guid: 59d917c8ad095ad4aaf2fb2e03e5f310
+  - enabled: 0
+    path: Assets/Scenes/Dungeon02.unity
+    guid: 1ac300309146ad8438972eb48313fc40
+  - enabled: 1
+    path: Assets/Scenes/End Game Scene.unity
+    guid: 6b7fcddad19017047ad04585ca29946c
+  - enabled: 1
+    path: Assets/Scenes/Losing Scene.unity
+    guid: cb02609ee15229e41b69d33b971baa67
+  - enabled: 1
+    path: Assets/Scenes/How To Play.unity
+    guid: 28e4a4c18bce4d048857331b0c109ef5
+  - enabled: 1
+    path: Assets/Scenes/Credits.unity
+    guid: 0bdc63aae21163048a2a3a8af978e504
+  m_configObjects:
+    com.unity.input.settings: {fileID: 11400000, guid: 711fc6cc8fb9de4468cc4ed0c3e97fcf, type: 2}

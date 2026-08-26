@@ -50,7 +50,7 @@ public class CWeapon : MonoBehaviour
 
                     cCollider.gameObject.GetComponent<CHealth>().TakeDamage(m_fBaseDamage * m_fDamageMultiplier);
 
-                CParticleManager.g_cParticleManagerInstance.PlayParticleEffect(transform); // Play a particle effect here
+                CParticleManager.g_cParticleManagerInstance.PlayParticleEffect("On-hit", transform); // Play a particle effect here
                     // Debug.Log(this.gameObject.name + " has struck " + cCollider.gameObject.name);
             }
     }

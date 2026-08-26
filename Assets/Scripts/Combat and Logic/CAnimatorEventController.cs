@@ -5,8 +5,8 @@ using UnityEngine.AI;
 /***************************************
 * Filename:            CAnimatorEventController.cs
 * Date:                08/19/2021
-* Mod. Date:           11/01/2021
-* Mod. Initials:       TCC
+* Mod. Date:           11/22/2021
+* Mod. Initials:       MRHA
 * Author:              Matthew Hoekstra-Abel
 * Purpose:             This script is used to enable and disable a weapon hitbox by communicating with the animator
 ***************************************/
@@ -51,6 +51,37 @@ public class CAnimatorEventController : MonoBehaviour
     public void AttackEnd()
     {
         m_cWeapon.ToggleWeaponHitbox(false);
+    }
+    /*******************************************
+     * PlayerEndAction  Toggles CPlayerController's m_bPerformingAction variable
+     * 
+     * Mod date:        08/19/2021
+     * Mod initials:    MRHA
+    *******************************************/
+    public void PlayerEndAction()
+    {
+        CPlayerController.instance.m_bPerformingAction = false;
+    }
+    /*******************************************
+     * PlayerDeductStamina      Reduces player's stamina by a 
+     *                          value set in the animation event
+     * 
+     * Mod date:        11/19/2021
+     * Mod initials:    MRHA
+    *******************************************/
+    public void PlayerDeductStamina(float fValue)
+    {
+        CPlayerController.instance.ModifyStamina(-fValue);
+    }
+    /*******************************************
+     * PlayerLunge      Shoot the player forward
+     * 
+     * Mod date:        11/26/2021
+     * Mod initials:    MRHA
+    *******************************************/
+    public void PlayerLunge()
+    {
+        CPlayerController.instance.Lunge();
     }
 
     /*******************************************

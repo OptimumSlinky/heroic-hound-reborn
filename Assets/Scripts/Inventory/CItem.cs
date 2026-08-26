@@ -30,6 +30,7 @@ public class CItem : ScriptableObject
     public string m_szItemName = "New Item";
     public Sprite m_Icon = null;
     public bool m_bIsQuestItem;
+    public string m_szSummary = "";
 
     public eFunctions m_eFunction = 0;
 

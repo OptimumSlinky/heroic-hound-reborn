@@ -135,4 +135,27 @@ public class CPlayerInventory : MonoBehaviour
         }
         return false;
     }
+
+    /*******************************************
+     * FindAndUse()  Searches the player's inventory 
+     *                  for an item and uses it
+     * 
+     * Notes:           Returns true on a successful usage and false if not
+     * 
+     * Date:            10/12/2021
+     * Mod initials:    MRHA
+    *******************************************/
+    public bool FindAndUse(string _id)
+    {
+        for (int i = 0; i < m_Items.Count; ++i)
+        {
+            if (m_Items[i].m_szItemName == _id)
+            {
+                m_Items[i].UseItem();
+                RemoveItem(m_Items[i]);
+                return true;
+            }
+        }
+        return false;
+    }
 }

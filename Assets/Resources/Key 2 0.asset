@@ -15,4 +15,5 @@ MonoBehaviour:
   m_szItemName: Blue Runestone
   m_Icon: {fileID: 21300000, guid: 5cac7f514bfd30e49a7ce3ad4bdad163, type: 3}
   m_bIsQuestItem: 0
+  m_szSummary: This looks like the keystone on that barrier!
   m_eFunction: 0

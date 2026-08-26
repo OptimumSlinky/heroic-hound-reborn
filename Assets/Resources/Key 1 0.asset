@@ -15,4 +15,5 @@ MonoBehaviour:
   m_szItemName: Gray Runestone
   m_Icon: {fileID: 21300000, guid: f0dcf3e4e5028854ba343c8afe30a6d1, type: 3}
   m_bIsQuestItem: 0
+  m_szSummary: This looks like the keystone on that barrier!
   m_eFunction: 0

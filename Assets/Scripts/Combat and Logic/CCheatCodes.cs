@@ -19,7 +19,7 @@ public class CCheatCodes : MonoBehaviour
     private int NUMOFCHEATS = 3;
     private int DOGMODE = 0; // God mode
     private int ZOOMIES = 1; // Speed increase
-    private int BONEMAN = 2;
+    private int BONEMAN = 2; // Spawn skleton
 
 
     /***************************************

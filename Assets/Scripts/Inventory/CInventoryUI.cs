@@ -21,6 +21,11 @@ public class CInventoryUI : MonoBehaviour
         m_Inventory.OnInventoryChangedCallback += UpdateUI;
         slots = m_ItemsContainer.GetComponentsInChildren<CSlotManager>();
     }
+    private void OnEnable()
+    {
+        Debug.Log("Inventory updated");
+        UpdateUI();
+    }
 
     /*******************************************
      * UpdateUI():          Removes all items in the ui, then adds the items in the inventory
@@ -30,7 +35,9 @@ public class CInventoryUI : MonoBehaviour
     *******************************************/
     void UpdateUI()
     {
-        for (int i = 0; i < slots.Length; i++)
+        //for (int i = 0; i < slots.Length; i++)
+        //for (int i = 0; i < 9; i++)
+        for (int i = 0; i < m_Inventory.m_Items.Count; i++)
         {
             slots[i].RemoveItemFromUI();
             if (i < m_Inventory.m_Items.Count)

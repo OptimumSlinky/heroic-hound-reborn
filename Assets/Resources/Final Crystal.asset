@@ -15,4 +15,5 @@ MonoBehaviour:
   m_szItemName: Final Crystal
   m_Icon: {fileID: 21300000, guid: e01cf693dbf88e44aabe89a8b0f28bd8, type: 3}
   m_bIsQuestItem: 1
+  m_szSummary: This crystal looks important.
   m_eFunction: 0

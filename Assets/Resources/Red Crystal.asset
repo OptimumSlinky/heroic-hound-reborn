@@ -15,4 +15,5 @@ MonoBehaviour:
   m_szItemName: Red Crystal
   m_Icon: {fileID: 21300000, guid: cc2d810a2212986409945e8a56a2b4e9, type: 3}
   m_bIsQuestItem: 1
+  m_szSummary: This crystal looks important.
   m_eFunction: 0

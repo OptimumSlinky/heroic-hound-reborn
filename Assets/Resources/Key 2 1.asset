@@ -15,4 +15,5 @@ MonoBehaviour:
   m_szItemName: Purple Runestone
   m_Icon: {fileID: 21300000, guid: 4d781c932595bd245a7654ffd041354e, type: 3}
   m_bIsQuestItem: 0
+  m_szSummary: This looks like the keystone on that barrier!
   m_eFunction: 0

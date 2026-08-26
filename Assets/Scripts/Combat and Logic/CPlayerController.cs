@@ -2,13 +2,14 @@
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.UI;
 /*******************************************
  * Filename:            CPlayerController.cs
  * Date:                08/12/2021
- * Mod. Date:           11/02/2021
- * Mod. Initials:       TCC
+ * Mod. Date:           11/26/2021
+ * Mod. Initials:       MRHA
  * Author:              Matthew Hoekstra-Abel
- * Purpose:             This controls player movement
+ * Purpose:             This controls player movement and mechanics
  ******************************************/
 
 public class CPlayerController : CController
@@ -20,12 +21,20 @@ public class CPlayerController : CController
     * m_fSpeed:             The speed of the player
     * m_fSprintSpeed        The speed variable for the increase when a player runs
     * m_fJumpSpeed          The speed of the player's jump
+    * 
+    * m_fCurrentStamina     Current stamina value
+    * m_fMaxStamina         Maximum stamina value
+    * m_tStaminaSlider      Stamina bar slider
+    * m_bPerformingAction   Boolean for blocking actions
+    * m_cActionTimer        Time before stamina regenerates
+    * 
     * m_fJumpTime           The base duration of a player's jump
     * m_fJumpCD             The cooldown variable for the jump
     * m_cJumpTimer          The timer for the jump effect
     * m_cJumpCDTimer        The cooldown timer for the jump
     * m_fGravity            The speed at which the player falls. May be redundant if a project gravity variable is used.
     * 
+    * m_cShieldEffect       The blocking particle effect
     * m_bShiftIsHeld        A bool for tracking whether sprint is currently pressed
     * m_bBlockIsHeld        A bool for tracking whether block is currently pressed
     * m_bJumpIsStarted      A bool for tracking when jump is pressed
@@ -45,17 +54,25 @@ public class CPlayerController : CController
     [SerializeField] private float m_fSpeed = 3.0f;
     [SerializeField] private float m_fSprintSpeed = 2.0f;
     [SerializeField] private float m_fJumpSpeed = 5.0f;
+
+    [SerializeField] private float m_fCurrentStamina;
+    [SerializeField] private float m_fMaxStamina = 100f;
+    [SerializeField] public Slider m_tStaminaSlider;
+    [SerializeField] public bool m_bPerformingAction = false;
+    [SerializeField] public CTimer m_cActionTimer;
+    [SerializeField] public bool m_bStaminaChanged = false;
+
     [SerializeField] private float m_fJumpTime = 0.2f;
     [SerializeField] private float m_fJumpCD = 3.0f;
     [SerializeField] private CTimer m_cJumpTimer;
     [SerializeField] private CTimer m_cJumpCDTimer;
     private float m_fGravity = 9.8f;
 
+    public GameObject m_cShieldEffect;
     private bool m_bShiftIsHeld = false;
     private bool m_bBlockIsHeld = false;
     private bool m_bJumpIsStarted = false;
     public bool m_bInteracting = false;
-    public bool m_bInventoryVisible = false;
 
     [SerializeField] private float m_fTurnSmoothTime = 0.1f;
     private float m_fTurnSmoothVelocity = 0.1f;
@@ -89,8 +106,37 @@ public class CPlayerController : CController
 
         playerInventory = GameObject.FindGameObjectWithTag("PlayerInventory");
         m_cAudioManager = FindObjectOfType<CAudioManager>();
+        //Toggle inventory off
+        {
+            playerInventory.SetActive(!playerInventory.activeSelf);
+        }
+        m_fCurrentStamina = m_fMaxStamina;
+
+        m_cActionTimer = gameObject.AddComponent<CTimer>();
+        m_cActionTimer.m_fMaximum = 2;
+        m_cActionTimer.StartTimer();
+        m_cActionTimer.SetTime(2);
     }
 
+    /*******************************************
+     * ModifyStamina    Increases or decreases current stamina
+     * 
+     * ins:
+     *                  fValue
+     * 
+     * Mod date:        11/22/2021
+     * Mod initials:    MRHA
+    *******************************************/
+    public void ModifyStamina(float fValue)
+    {
+        m_fCurrentStamina += fValue;
+        if (m_fCurrentStamina < 0)
+            m_fCurrentStamina = 0;
+        if (m_fCurrentStamina > m_fMaxStamina)
+            m_fCurrentStamina = m_fMaxStamina;
+
+        m_bStaminaChanged = true;
+    }
     /*******************************************
      * Move()           Changes the movement vector based on the 
      *                  input value (taken from active input handling).
@@ -111,13 +157,13 @@ public class CPlayerController : CController
      * Jump()           Uses the m_fJumpSpeed parameter to 
      *                  increase the player's vertical velocity.
      * 
-     * Mod date:        08/23/2021
+     * Mod date:        11/22/2021
      * Mod initials:    MRHA
     *******************************************/
     public void Jump(InputAction.CallbackContext cValue)
     {
         //if (m_cController.isGrounded) // Checks to see if playercontroller is currently on the ground before adding upward velocity
-        if (cValue.started && m_cJumpCDTimer.Expired()) // Checks to see if player just pressed dodge
+        if (cValue.started && m_cJumpCDTimer.Expired() && !m_bPerformingAction && m_fCurrentStamina >= 20) // Checks to see if player just pressed dodge
         {
             //Start timer
             m_cJumpTimer.StartTimer(); // Begin jump timer
@@ -126,21 +172,23 @@ public class CPlayerController : CController
             ////////////////////////////////////
             m_bJumpIsStarted = true;
             m_cAudioManager.Play("PlayerDash");
+            ModifyStamina(-20);
+            m_cActionTimer.StartTimer();
         }
     }
 
+    /*******************************************
+     * ToggleInventory      Toggles inventory visibility
+     * 
+     * 
+     * Mod date:        11/26/2021
+     * Mod initials:    MRHA
+    *******************************************/
     public void ToggleInventory(InputAction.CallbackContext cValue)
     {
-        if (cValue.started && !m_bInventoryVisible)
+        if (cValue.started)
         {
             playerInventory.SetActive(!playerInventory.activeSelf);
-            m_bInventoryVisible = true;
-        }
-
-        else if (cValue.started && m_bInventoryVisible)
-        {
-            playerInventory.SetActive(!playerInventory.activeSelf);
-            m_bInventoryVisible = true;
         }
     }
 
@@ -164,6 +212,32 @@ public class CPlayerController : CController
         if (cValue.canceled)
         {
             m_bInteracting = false;
+        }
+    }
+
+    /*******************************************
+     * ToggleShieldEffect     Toggles the block paricle system
+     * 
+     * Mod date:        12/06/2021
+     * Mod initials:    MRHA
+    *******************************************/
+    private void ToggleShieldEffect(bool bValue)
+    {
+        m_cShieldEffect.SetActive(bValue);
+    }
+
+    /*******************************************
+     * DrinkPotion      Finds and uses a potion
+     * 
+     * Mod date:        12/06/2021
+     * Mod initials:    MRHA
+    *******************************************/
+    public void DrinkPotion(InputAction.CallbackContext cValue)
+    {
+        if (cValue.started)
+        {
+            if (CPlayerInventory.instance.FindAndUse("Bag of Bones"))
+                CParticleManager.g_cParticleManagerInstance.PlayParticleEffect("Heal", transform);
         }
     }
 
@@ -201,6 +275,7 @@ public class CPlayerController : CController
     *******************************************/
     public override void Die()
     {
+        ToggleShieldEffect(false);
         gameObject.GetComponentInChildren<Collider>().enabled = false; //move it here so the player doesn't accidentally get trigger by something else first before he dies
         m_bIsAlive = false;
         m_cAnimator.SetTrigger("Die");
@@ -230,15 +305,14 @@ public class CPlayerController : CController
      * ins:
      *                  cValue
      *                  
-     * Mod date:        08/18/2021
+     * Mod date:        11/22/2021
      * Mod initials:    MRHA
     *******************************************/
     public void Attack1(InputAction.CallbackContext cValue)
     {
-        if (cValue.started)
+        if (cValue.started && !m_bPerformingAction && m_fCurrentStamina >= 10)
         {
-            //ToggleWeaponHitbox();
-            //m_cWeapon.GetComponent<CWeapon>().m_fDamageMultiplier = 1;
+            m_cActionTimer.StartTimer();
             m_cAnimator.SetTrigger("Attack1"); // Tell the animator to run the attack animation
             m_cAudioManager.Play("PlayerAttack1");
         }
@@ -250,21 +324,29 @@ public class CPlayerController : CController
      * ins:
      *                  cValue
      *                  
-     * Mod date:        08/18/2021
+     * Mod date:        11/22/2021
      * Mod initials:    MRHA
     *******************************************/
     public void Attack2(InputAction.CallbackContext cValue)
     {
-        if (cValue.started)
+        if (cValue.started && !m_bPerformingAction && m_fCurrentStamina >= 15)
         {
-            // IF SPAMMED, THE PLAYER WILL JUMP AROUND AT MACH 7
-            //IncreaseKnockbackVector(transform.forward.normalized * 15); //TODO: THIS IS A PLACEHOLDER! TIME WITH ANIMATION PROPERLY
-            
-            //ToggleWeaponHitbox();
+            m_bPerformingAction = true;
+            m_cActionTimer.StartTimer();
             //m_cWeapon.GetComponent<CWeapon>().m_fDamageMultiplier = 2;
             m_cAnimator.SetTrigger("Attack2"); // Tell the animator to run the attack animation
             m_cAudioManager.Play("PlayerAttack2");
         }
+    }
+    /*******************************************
+    * Lunge()          Juts player forward
+    *                  
+    * Mod date:        11/22/2021
+    * Mod initials:    MRHA
+   *******************************************/
+    public void Lunge()
+    {
+        IncreaseKnockbackVector(transform.forward.normalized * 5);
     }
 
     /*******************************************
@@ -296,20 +378,40 @@ public class CPlayerController : CController
     /*******************************************
      * Update()         Calculates the player's velocity.
      * 
-     * Mod date:        08/23/2021
+     * Mod date:        12/06/2021
      * Mod initials:    MRHA
     *******************************************/
     void Update()
     {
         float fCurrSpeed = m_fSpeed; // Increases m_fCurrSpeed variable by base speed
 
-        if (m_bBlockIsHeld)
+        if (m_bBlockIsHeld && m_fCurrentStamina >= Time.deltaTime * 20)
         {
+            m_bShiftIsHeld = false;
+            ModifyStamina(-Time.deltaTime * 20);
+            m_cActionTimer.StartTimer();
             //fCurrSpeed -= m_fSprintSpeed;
+            ToggleShieldEffect(true);
         }
-        else if (m_bShiftIsHeld && m_cController.isGrounded) // Checks to see if playercontroller is currently on the ground before increasing speed)
+        else
         {
+            m_cAnimator.SetBool("isBlocking", false); // indicate the player is no longer blocking for the animator
+            m_bBlockIsHeld = false;
+            gameObject.GetComponent<CHealth>().ToggleDamage();
+
+            ToggleShieldEffect(false);
+        }
+
+        if (m_bShiftIsHeld && m_cController.isGrounded && m_fCurrentStamina >= Time.deltaTime * 5) // Checks to see if playercontroller is currently on the ground before increasing speed)
+        {
+            ModifyStamina(-Time.deltaTime * 5);
             fCurrSpeed += m_fSprintSpeed;
+            m_cActionTimer.StartTimer();
+        }
+        else
+        {
+            m_cAnimator.SetBool("isRunning", false); // indicate the player is no longer blocking for the animator
+            m_bShiftIsHeld = false;
         }
         Vector3 tDirection = new Vector3(m_tInputVector.x, 0, m_tInputVector.y).normalized; // Create player's move vector
 
@@ -342,6 +444,15 @@ public class CPlayerController : CController
 
         if (!m_cJumpTimer.Expired()) // If the jump timer is running
             m_cController.Move(m_tJumpVector * m_fJumpSpeed * Time.deltaTime);
+
+        if (m_cActionTimer.GetRemainingTime() <= 0)
+            ModifyStamina(Time.deltaTime * 20);
+
+        if (m_bStaminaChanged)
+        {
+            m_bStaminaChanged = false;
+            m_tStaminaSlider.value = m_fCurrentStamina / m_fMaxStamina * 100f;
+        }
     }
 
     // ACCESSORS

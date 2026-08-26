@@ -15,4 +15,5 @@ MonoBehaviour:
   m_szItemName: Blue Crystal
   m_Icon: {fileID: 21300000, guid: 2f962fbda913c2e4da3fd9c3db82844d, type: 3}
   m_bIsQuestItem: 1
+  m_szSummary: This crystal looks important.
   m_eFunction: 0
