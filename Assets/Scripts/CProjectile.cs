@@ -15,7 +15,7 @@ public class CProjectile : MonoBehaviour
                                                  CPlayerManager.instance.player.transform.position.y + 0.5f,
                                                  CPlayerManager.instance.player.transform.position.z);
         Vector3 tDirection = (tPlayerCenterMass - transform.position).normalized; // Get the player's direction
-        mc_ProjectileRB.velocity = tDirection * mf_Speed;
+        mc_ProjectileRB.linearVelocity = tDirection * mf_Speed;
     }
 
     private void OnTriggerEnter(Collider cCollider)
